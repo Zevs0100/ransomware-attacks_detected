@@ -1,0 +1,163 @@
+-i
+-D
+-b 8192
+-f 0
+--backlog_wait_time 1
+
+################### Excludes ##########################
+
+# exclude paths
+-a never,exit -F arch=b64 -S open,openat -F path=/proc/filesystems
+-a never,exit -F arch=b32 -S open,openat -F path=/proc/filesystems
+
+# These executable files may produce a large amount of events.
+# exclude bins (x64)
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/bin/vmtoolsd
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/sbin/haproxy
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/sbin/cron
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/lib/systemd/systemd-timesyncd
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/lib/systemd/systemd-timesyncd
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/lib/systemd/systemd-logind
+-a never,exit -F arch=b64 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,accept,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/lib/systemd/systemd-logind
+-a never,exit -F arch=b64 -S socket,connect,accept,open,openat -F exe=/usr/bin/zabbix_agentd
+-a never,exit -F arch=b64 -S open,openat -F exe=/usr/bin/ps
+-a never,exit -F arch=b64 -S open,openat -F exe=/usr/bin/top
+-a never,exit -F arch=b64 -S open,openat -F exe=/usr/bin/htop
+-a never,exit -F arch=b64 -S open,openat -F exe=/usr/bin/find
+-a never,exit -F arch=b64 -S open,openat -F exe=/usr/lib/systemd/systemd
+
+# exclude bins (x32)
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/bin/vmtoolsd
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,setuid,setgid,setreuid,setregid -F exe=/usr/sbin/haproxy
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/sbin/cron
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/lib/systemd/systemd-timesyncd
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/lib/systemd/systemd-timesyncd
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/usr/lib/systemd/systemd-logind
+-a never,exit -F arch=b32 -S capset,setxattr,lsetxattr,fsetxattr,settimeofday,adjtimex,clock_settime,socket,connect,accept4,listen,execve,execveat,ptrace,setuid,setgid,setreuid,setregid -F exe=/lib/systemd/systemd-logind
+-a never,exit -F arch=b32 -S socket,connect,accept4,open,openat -F exe=/usr/bin/zabbix_agentd
+-a never,exit -F arch=b32 -S open,openat -F exe=/usr/bin/ps
+-a never,exit -F arch=b32 -S open,openat -F exe=/usr/bin/top
+-a never,exit -F arch=b32 -S open,openat -F exe=/usr/bin/htop
+-a never,exit -F arch=b32 -S open,openat -F exe=/usr/bin/find
+-a never,exit -F arch=b32 -S open,openat -F exe=/usr/lib/systemd/systemd
+
+###################### Monitoring rules ######################
+
+#Мониторинг изменений /var/log
+-w /var/log -p wa -k var_log_alert
+
+#Пользователи, пароли, группы
+-w /etc/group -p wa -k etcgroup
+-w /etc/passwd -p wa -k etcpasswd
+-w /etc/gshadow -k etcgroup
+-w /etc/shadow -k etcpasswd
+-w /etc/security/opasswd -k opasswd
+-w /etc/adduser.conf -k adduserconf
+
+#Изменения файла sudoers
+-w /etc/sudoers -p wa -k actions
+-w /etc/sudoers.d/ -p wa -k actions
+
+#Аудит паролей
+-w /usr/bin/passwd -p x -k passwd_modification
+-w /usr/bin/gpasswd -p x -k gpasswd_modification
+
+#Аудит изменений идентификаторов групп
+-w /usr/sbin/groupadd -p x -k group_modification
+-w /usr/sbin/groupmod -p x -k group_modification
+-w /usr/sbin/addgroup -p x -k group_modification
+-w /usr/sbin/useradd -p x -k user_modification
+#-w /usr/sbin/userdel -p x -k user_modification
+-w /usr/sbin/usermod -p x -k user_modification
+-w /usr/sbin/adduser -p x -k user_modification
+
+#Аудит конфигурации входов и выходов
+-w /etc/login.defs -p wa -k login
+-w /etc/securetty -p wa -k login
+-w /var/log/faillog -p wa -k login
+-w /var/log/lastlog -p wa -k login
+-w /var/log/tallylog -p wa -k login
+
+#Мониторинг использования инструментов управления аудитом
+-w /sbin/auditctl -p x -k audittools
+-w /sbin/auditd -p x -k audittools
+-w /usr/sbin/auditd -p x -k audittools
+-w /usr/sbin/augenrules -p x -k audittools
+
+#Мониторинг использования всех комманд аудита
+-w /usr/sbin/ausearch -p x -k audittools
+-w /usr/sbin/aureport -p x -k audittools
+-w /usr/sbin/aulast -p x -k audittools
+-w /usr/sbin/aulastlogin -p x -k audittools
+-w /usr/sbin/auvirt -p x -k audittools
+
+#Мониторинг конфигурации аудита
+-w /etc/audit/ -p rwa -k auditconfig
+-w /etc/libaudit.conf -p rwa -k auditconfig
+-w /etc/audisp/ -p rwa -k audispconfig
+
+# Остановка служб Kaspersky
+-w /opt/kaspersky/kesl/bin/kesl-control -p x -k antivirus_tampering
+-w /etc/init.d/kesl -p x -k antivirus_tampering
+-w /usr/lib/systemd/system/kesl.service -p wa -k antivirus_tampering
+
+# Удаление/остановка компонентов
+-w /opt/kaspersky/ -p wa -k kaspersky_tampering
+
+#Архиваторы
+-a always,exit -F arch=b64 -S execve -F exe=/bin/tar -k arch
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/7z -k arch
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/zip -k arch
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/gzip -k arch
+
+#Инструменты передачи
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/scp -k exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/rsync -k exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/curl -k exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/wget -k exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/rclone -k exfil
+
+#Systemd
+-w /etc/systemd/system -p wa -k systemd-units
+-w /usr/bin/systemctl -p x -k sys
+-w /bin/systemctl -p x -k systemd
+-w /etc/systemd/ -p wa -k systemd
+-w /usr/lib/systemd -p wa -k systemd
+
+#Мониторинг за директориями с пользовательскими файлами
+-w /home -p wa -k filencr-home
+-w /srv/share -p wa -k filencr-share
+
+##################### Network Environment ##################
+
+#Changes to hostname
+-a always,exit -F arch=b64 -S sethostname -S setdomainname -k network_modifications
+
+#Detect Remote Shell Use
+-a always,exit -F arch=b64 -F exe=/bin/bash -F success=1 -S connect -k remote_shell
+-a always,exit -F arch=b64 -F exe=/usr/bin/bash -F success=1 -S connect -k remote_shell
+
+#Мониторинг исходящих TCP-соединений IPv4
+-a always,exit -F arch=b64 -S connect -F a2=16 -k network_connect_4
+
+#Мониторинг исходящих TCP-соединений IPv6
+-a always,exit -F arch=b64 -S connect -F a2=28 -k network_connect_6
+
+#Мониторинг принятия входящих TCP-соединений
+-a always,exit -F arch=b64 -S accept4 -k pt_siem_api_accept
+-a always,exit -F arch=b64 -S accept -k pt_siem_api_accept
+
+#Мониторинг открытия портов для прослушивания
+-a always,exit -F arch=b64 -S listen -k pt_siem_api_listen
+
+#Изменение конфигурационных файлов
+-w /etc/hosts -p wa -k network_modifications
+-w /etc/sysconfig/network -p wa -k network_modifications
+-w /etc/sysconfig/network-scripts -p w -k network_modifications
+-w /etc/network/ -p wa -k network_modifications
+-w /etc/NetworkManager/ -p wa -k network_modifications
+
+#Кофигурация SSH
+-w /etc/ssh/sshd_config -k sshd
+-w /etc/ssh/sshd_config.d -k sshd
+-w /usr/bin/ssh -p x -k ssh
